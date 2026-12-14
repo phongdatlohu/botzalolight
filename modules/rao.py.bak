@@ -1,0 +1,56 @@
+import time
+from zlapi.models import Message, ThreadType
+from datetime import datetime, timedelta
+import pytz
+import threading
+
+# Tin nhắn bot sẽ gửi mỗi 30 phút
+message_to_send = "Auto Rãi Bot By DEXRYCTE Xin Đừng Kick Bot\nLô Ae Ơi:\n.     Ob47 Đã Cập Bến Rồi ✨ Ae Nào Vẫn Còn Gặp Tình Trạng Lố Đầu, Rung Tâm, Nặng Tâm Nhưng Chớ Lo Vội Vì Đã Có DEXRY Đây 💦\n.     🔗 Anh em nào muốn mua reg mở khoá kỹ năng full đỏ của mình để làm bá sàn tử chiến hoặc bắn full đỏ như các idol⚙️🎯\n.       /-li Ưu Đãi Ob47 Siêu Ngon 💠:\n.  🔗 Reg thường 50k ⬇️ 20k ✅💸 \n.  🔗 Reg vip 150 ⬇️ 70k ✅💸\n.  🔗 Fix lag 100 ⬇️ 50k ✅💸\n.  🔗 Nhẹ tâm 150 ⬇️ 100k\n.   🔗 Dạng mới brevent 100k ⬇️ 50k ✅💸💸\n.     🔗 Hoặc muốn mua aim anti band phòng vs huấn luyện ⚙️🎯 🏆 /-li\n<> 🔗 150k ⬇️ 100k /-li\n <> 📣📣 Reg mình chỉ hỗ trợ cho adr, aim thì cả hai thiết bị điều được⚙️🎯 /-li\n<> 🔗 Nhanh tay quẹo lựa ae ơi 💨 /-li\n 📞 liên hệ ngay zalo 0799195414 (admin)💥 /-li\n 🔗  anh em có muốn sẵn sàng năng cao trình độ kéo tâm lên tầm cao mới chưa⚜️ /-li\n 🔗 còn chờ gì mà không liên hệ ngay cho tôi để được full đỏ như idol🔰 /-li\n <> HỖ TRỢ CÀI TỪ A > Z 💕 /-li\n 🔗cam kết có tác dụng 100% và mang đến cho bạn một trải nghiệm tốt nhất bên dịch vụ bên mình ⚙️👍 /-li\n 🔗 Cảm ơn vì đã đọc thông báo của mình 🤝🤝\n <> #CHỮ TÍN QUÝ HƠN VÀNG ✅ /-li\n BY DEXRY 💎\n"
+
+# Timezone cho Việt Nam
+vn_tz = pytz.timezone('Asia/Ho_Chi_Minh')
+
+# Define danh sách admin
+ADMIN = ['775196349208637101']  # Thay thế bằng ID của admin thực tế
+
+def start_auto(client):
+    all_group = client.fetchAllGroups()
+    allowed_thread_ids = [gid for gid in all_group.gridVerMap.keys() if gid != '9034032228046851908']
+
+    last_sent_time = None
+
+    while True:
+        now = datetime.now(vn_tz)
+        
+        # Gửi tin nhắn cứ mỗi 30 phút
+        if last_sent_time is None or now - last_sent_time >= timedelta(minutes=10):
+            for thread_id in allowed_thread_ids:
+                gui = Message(text=message_to_send)
+                try:
+                    # Gửi tin nhắn vào nhóm
+                    client.sendMessage(message=gui, thread_id=thread_id, thread_type=ThreadType.GROUP)
+                    time.sleep(0.3)  # Thời gian chờ giữa các lần gửi tin nhắn
+                except Exception as e:
+                    print(f"Error sending message to {thread_id}: {e}")
+            last_sent_time = now
+        
+        # Đợi 10 giây trước khi kiểm tra lại
+        time.sleep(10)  # Chỉnh sửa từ 60s thành 10s
+
+def handle_autosend_start(message, message_object, thread_id, thread_type, author_id, client):
+    # Kiểm tra nếu người gửi là admin
+    if author_id not in ADMIN:
+        response_message = Message(text="🚫 **Bạn không có quyền để thực hiện điều này!**")
+        client.replyMessage(response_message, message_object, thread_id, thread_type)
+        return
+
+    # Bắt đầu gửi tin nhắn tự động trong luồng riêng
+    threading.Thread(target=start_auto, args=(client,), daemon=True).start()
+    response_message = Message(text="Rao Đã Bắt Đầu Chạy ✅🚀")
+    client.replyMessage(response_message, message_object, thread_id, thread_type)
+
+def get_mitaizl():
+    return {
+        'rao_on': handle_autosend_start
+    }
+    
